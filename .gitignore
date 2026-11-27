@@ -1,0 +1,10 @@
+*
+!.gitignore
+!README.md
+!app.R
+!scripts/
+scripts/*
+!scripts/00_prepare_data.R
+!scripts/basal_vs_luma_analysis.R
+
+!scripts/run_pipeline.R
