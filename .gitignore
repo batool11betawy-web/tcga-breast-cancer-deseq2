@@ -8,3 +8,8 @@ scripts/*
 !scripts/basal_vs_luma_analysis.R
 
 !scripts/run_pipeline.R
+
+# Include the original cBioPortal input while excluding other data.
+!data/
+data/*
+!data/cbioportal_tp53_export.tsv

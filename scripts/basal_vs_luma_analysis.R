@@ -34,8 +34,8 @@ stopifnot(
 keep_samples <- as.character(sample_info$subtype) %in%
   c("Basal", "LumA")
 
-sample_info <- sample_info[keep_samples, , drop = FALSE]
-count_mat <- count_mat[, keep_samples, drop = FALSE]
+sample_info <- sample_info[keep_samples, ]
+count_mat <- count_mat[, keep_samples]
 
 # Set LumA as the reference group.
 # Positive log2 fold changes will mean higher expression in Basal.
@@ -60,7 +60,6 @@ print(table(sample_info$subtype))
 cat("\nCount-matrix dimensions:\n")
 print(dim(count_mat))
 
-cat("\nSection 1 complete.\n")
 # ============================================================
 # SECTION 2: Quality control of raw counts
 # ============================================================
@@ -128,11 +127,7 @@ write.csv(
   row.names = FALSE
 )
 
-cat("\nSection 2 complete: QC plot and table saved.\n")
-
-# ============================================================
 # SECTION 3: Filter low-count genes
-# ============================================================
 
 min_count <- 10
 
@@ -142,11 +137,7 @@ min_samples <- min(table(sample_info$subtype))
 # Keep gene entries with enough counts across the samples
 keep_genes <- rowSums(count_mat >= min_count) >= min_samples
 
-count_filtered <- count_mat[
-  keep_genes,
-  ,
-  drop = FALSE
-]
+count_filtered <- count_mat[keep_genes, ]
 
 cat("\nMinimum count:", min_count, "\n")
 cat("Minimum number of samples:", min_samples, "\n")
@@ -185,8 +176,6 @@ ggsave(
   height = 5,
   dpi = 300
 )
-
-cat("\nSection 3 complete: filtered counts and plot prepared.\n")
 
 # ============================================================
 # SECTION 4: Prepare DESeq2 and explore the samples
@@ -250,8 +239,6 @@ ggsave(
   dpi = 300
 )
 
-cat("\nSection 4 complete: DESeq2 object and PCA prepared.\n")
-
 # ============================================================
 # SECTION 5: Differential expression with DESeq2
 # ============================================================
@@ -293,18 +280,12 @@ cat("\nGene IDs without an annotation match:",
 results_table$gene_name <- gene_annotation$gene_name[gene_match]
 
 # Sort results by adjusted p-value
-results_table <- results_table[
-  order(results_table$padj, na.last = TRUE),
-  ,
-  drop = FALSE
-]
+results_table <- results_table[order(results_table$padj, na.last = TRUE), ]
 
 # Select gene entries with adjusted p-value below 0.05
 significant_results <- results_table[
   !is.na(results_table$padj) &
     results_table$padj < 0.05,
-  ,
-  drop = FALSE
 ]
 
 cat(
@@ -331,8 +312,6 @@ saveRDS(
   "data/basal_vs_luma_dds.rds"
 )
 
-cat("\nSection 5 complete: DESeq2 results saved.\n")
-
 # ============================================================
 # SECTION 6: Volcano plot
 # ============================================================
@@ -341,8 +320,6 @@ cat("\nSection 5 complete: DESeq2 results saved.\n")
 volcano_data <- results_table[
   !is.na(results_table$padj) &
     is.finite(results_table$log2FoldChange),
-  ,
-  drop = FALSE
 ]
 
 # Classify entries using the adjusted p-value and direction
@@ -402,17 +379,11 @@ ggsave(
   dpi = 300
 )
 
-cat("\nSection 6 complete: volcano plot saved.\n")
 # ============================================================
 # SECTION 7: Show the top results
 # ============================================================
 
-# Read the saved significant results, sorted by adjusted p-value
-significant_results <- read.csv(
-  "results/basal_vs_luma/deseq2_significant_genes.csv",
-  stringsAsFactors = FALSE
-)
-
+# Use the significant results already created in section 5
 top_results <- head(significant_results, 10)
 
 cat("\nTop 10 gene entries by adjusted p-value:\n")
@@ -437,5 +408,4 @@ write.csv(
   row.names = FALSE
 )
 
-cat("\nSection 7 complete: top results saved.\n")
 
