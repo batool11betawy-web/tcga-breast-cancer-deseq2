@@ -8,6 +8,7 @@ scripts/*
 !scripts/basal_vs_luma_analysis.R
 
 !scripts/run_pipeline.R
+!scripts/check_project.sh
 
 # Include the original cBioPortal input while excluding other data.
 !data/

@@ -27,6 +27,7 @@ The preparation script matches patient identifiers using the first 12 characters
 | `scripts/00_prepare_data.R` | Reads the cBioPortal export, retrieves subtype labels, selects samples, queries GDC, and prepares the count dataset. |
 | `scripts/basal_vs_luma_analysis.R` | Selects the two subtypes, checks and filters counts, runs DESeq2, and saves tables and figures. |
 | `scripts/run_pipeline.R` | Runs the preparation and analysis scripts in order. |
+| `scripts/check_project.sh` | Bash check of input files and saved outputs; does not rerun the analysis. |
 | `app.R` | Opens the Shiny app to explore the completed results. |
 | `data/cbioportal_tp53_export.tsv` | Original cBioPortal plot export used for sample selection. |
 | `.gitignore` | Excludes downloaded GDC data and generated files from the repository. |
@@ -37,6 +38,7 @@ The preparation script matches patient identifiers using the first 12 characters
 - CRAN packages: `BiocManager`, `ggplot2`, and `shiny`.
 - Bioconductor packages: `TCGAbiolinks`, `SummarizedExperiment`, and `DESeq2`.
 - Sufficient disk space and memory, and time for the GDC download and analysis.
+- Bash and `awk` for the optional project checks below (for example, Git Bash on Windows).
 
 The tested Windows analysis used R 4.5.3, TCGAbiolinks 2.38.0, SummarizedExperiment 1.40.0, DESeq2 1.50.2 and ggplot2 4.0.3. Shiny 1.13.0 was checked separately. These version notes do not constitute a locked software environment. The pipeline saves its session details in `results/basal_vs_luma/session_info.txt`.
 
@@ -93,7 +95,23 @@ source("scripts/run_pipeline.R")
 
 The pipeline queries the GDC, downloads the required count files, prepares the data, and runs the analysis. The first run can take time and require substantial storage. It prints `Pipeline complete.` when it reaches the end. If earlier local reference files exist, the preparation script also checks against them; those optional checks are skipped in a fresh copy.
 
-### 6. Open the Shiny app
+### 6. Check the files using Bash
+
+In a Bash terminal opened in the project folder, run the input check before analysis:
+
+```bash
+bash scripts/check_project.sh
+```
+
+After the analysis, use the optional output check:
+
+```bash
+bash scripts/check_project.sh --results
+```
+
+The script checks that required files are present and nonempty, verifies required columns in the cBioPortal input, counts input rows, and, with `--results`, counts subtypes in the saved QC table. For the original dataset, the export has 994 rows and the saved QC table has 127 Basal and 46 LumA samples. The check does not download data, rerun R or DESeq2, validate statistical results, or prove that saved outputs are current.
+
+### 7. Open the Shiny app
 
 After the pipeline completes, run:
 
@@ -137,4 +155,4 @@ In the tested run, 13,709 of the 22,656 gene entries had adjusted p-value below 
 
 PAM50 subtypes are based on expression patterns, so expression differences are expected. The results are exploratory associations in a TP53-selected cohort, not proof that subtype caused each difference or independent validation of the subtype classifier.
 
-The analysis and Shiny code were developed with AI assistance. I selected the comparison, directed revisions, ran the code, and reviewed the output. Checks included sample/count alignment, sample counts, cBioPortal-label consistency, raw-count comparisons with the earlier local dataset, filtering totals, gene annotation matching, QC/PCA inspection, and Shiny gene-selection and result-filter tests.
+The analysis, Shiny code, and Bash check were developed with AI assistance. I selected the comparison, directed revisions, ran the code, and reviewed the output. Checks included sample/count alignment, sample counts, cBioPortal-label consistency, raw-count comparisons with the earlier local dataset, filtering totals, gene annotation matching, QC/PCA inspection, and Shiny gene-selection and result-filter tests.
